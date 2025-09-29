@@ -1,0 +1,48 @@
+-- 1. Create Table
+CREATE TABLE fee_pay (
+    pay_id INT PRIMARY KEY,
+    sname VARCHAR(100) NOT NULL,
+    amount DECIMAL(10,2) CHECK (amount > 0), -- amount must be positive
+    payment_date DATE NOT NULL
+);
+
+-------------------------------------------------------
+-- 2. SUCCESSFUL TRANSACTION DEMO
+-------------------------------------------------------
+
+-- Start a transaction
+START TRANSACTION;
+
+-- Insert multiple payments
+INSERT INTO fee_pay (pay_id, sname, amount, payment_date)
+VALUES (1, 'Vineet', 2500.00, '2025-09-29');
+
+INSERT INTO fee_pay (pay_id, sname, amount, payment_date)
+VALUES (2, 'Anubhav', 3000.50, '2025-09-29');
+
+-- Commit transaction (all inserts succeed together)
+COMMIT;
+
+-- Check inserted records
+SELECT * FROM fee_pay;
+
+-------------------------------------------------------
+-- 3. FAILED TRANSACTION + ROLLBACK DEMO
+-------------------------------------------------------
+
+-- Start another transaction
+START TRANSACTION;
+
+-- Valid insert
+INSERT INTO fee_pay (pay_id, sname, amount, payment_date)
+VALUES (3, 'Baibhav', 1800.75, '2025-09-29');
+
+-- Simulate failure: Duplicate pay_id (already exists = 2)
+INSERT INTO fee_pay (pay_id, sname, amount, payment_date)
+VALUES (4, 'Prince', 5000.00, '2025-09-29');
+
+-- Since this fails, rollback everything
+ROLLBACK;
+
+-- Verify rollback (Baibhav will NOT be inserted)
+SELECT * FROM fee_pay;
